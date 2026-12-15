@@ -25,7 +25,7 @@ import {
 } from '../physics/PhysicsEngine';
 import { predictTrajectory, drawTrajectory } from '../physics/TrajectoryPredictor';
 import { Slider } from '../ui/Slider';
-import { drawSeal, drawSealSimple } from '../ui/SealRenderer';
+import { drawSeal, drawSealSimple, createSealSprite } from '../ui/SealRenderer';
 import { AchievementNotification } from '../ui/AchievementNotification';
 import { checkAchievements } from '../systems/AchievementSystem';
 import { getSaveSystem } from '../systems/SaveSystem';
@@ -57,6 +57,7 @@ interface OrcaState {
   alive:   boolean;
   gfx:     Phaser.GameObjects.Graphics;
   hitGfx:  Phaser.GameObjects.Graphics;
+  sprite:  Phaser.GameObjects.Image | null;
 }
 
 // ── Runtime block state ─────────────────────────────────────────
@@ -96,7 +97,8 @@ export class GameScene extends Phaser.Scene {
   private blocks: BlockState[] = [];
   private levelComplete: boolean = false;
   private levelFailed:   boolean = false;
-  private sealStopped:   boolean = false;  // true when seal hits a block
+  private sealStopped:   boolean = false;
+  private sealSprite:    Phaser.GameObjects.Image | null = null;  // current sprite
 
   // ── Graphics ───────────────────────────────
   private skyGfx!:        Phaser.GameObjects.Graphics;
@@ -156,36 +158,30 @@ export class GameScene extends Phaser.Scene {
   //  BACKGROUND
   // ════════════════════════════════════════════
   private buildBackground(): void {
-    this.skyGfx = this.add.graphics().setDepth(0);
     const dest  = this.destination;
+    const bgKey: Record<string, string> = { earth: 'bg_earth', moon: 'bg_moon', jupiter: 'bg_jupiter' };
+    const key   = bgKey[dest];
 
-    const tops    = { earth: 0x87ceeb, moon: 0x05051a, jupiter: 0x1a0d05 };
-    const bottoms = { earth: 0xd4f1f9, moon: 0x0a0a2e, jupiter: 0x3a1a05 };
-    const top    = tops[dest];
-    const bottom = bottoms[dest];
-    const steps  = 24;
-
-    for (let i = 0; i < steps; i++) {
-      const r = Phaser.Display.Color.Interpolate.ColorWithColor(
-        Phaser.Display.Color.IntegerToColor(top),
-        Phaser.Display.Color.IntegerToColor(bottom),
-        steps, i,
-      );
-      this.skyGfx.fillStyle(Phaser.Display.Color.GetColor(r.r, r.g, r.b));
-      this.skyGfx.fillRect(0, (i / steps) * WORLD_H, WORLD_W, WORLD_H / steps + 1);
-    }
-
-    // Stars for Moon/Jupiter
-    if (dest !== 'earth') {
-      for (let i = 0; i < 70; i++) {
-        this.skyGfx.fillStyle(0xffffff, Phaser.Math.FloatBetween(0.2, 0.9));
-        this.skyGfx.fillRect(Phaser.Math.Between(0, WORLD_W), Phaser.Math.Between(0, GROUND_Y - 50), 2, 2);
-      }
+    if (key && this.textures.exists(key)) {
+      this.add.image(WORLD_W / 2, WORLD_H / 2, key)
+        .setDisplaySize(WORLD_W, WORLD_H).setDepth(0);
     } else {
-      // Earth clouds
-      [[200,70,110,30],[450,50,140,34],[700,85,90,26],[830,62,120,28]].forEach(([x,y,w,h]) => {
-        this.add.rectangle(x, y, w, h, 0xffffff, 0.6).setDepth(1);
-      });
+      // Fallback gradient
+      this.skyGfx = this.add.graphics().setDepth(0);
+      const tops    = { earth: 0x87ceeb, moon: 0x05051a, jupiter: 0x1a0d05 };
+      const bottoms = { earth: 0xd4f1f9, moon: 0x0a0a2e, jupiter: 0x3a1a05 };
+      const top    = tops[dest as keyof typeof tops];
+      const bottom = bottoms[dest as keyof typeof bottoms];
+      const steps  = 24;
+      for (let i = 0; i < steps; i++) {
+        const r = Phaser.Display.Color.Interpolate.ColorWithColor(
+          Phaser.Display.Color.IntegerToColor(top),
+          Phaser.Display.Color.IntegerToColor(bottom),
+          steps, i,
+        );
+        this.skyGfx.fillStyle(Phaser.Display.Color.GetColor(r.r, r.g, r.b));
+        this.skyGfx.fillRect(0, (i / steps) * WORLD_H, WORLD_W, WORLD_H / steps + 1);
+      }
     }
   }
 
@@ -262,8 +258,20 @@ export class GameScene extends Phaser.Scene {
     for (const o of this.levelDef.orcas) {
       const gfx    = this.add.graphics().setDepth(5);
       const hitGfx = this.add.graphics().setDepth(5);
-      this.drawOrca(gfx, o, true);
-      this.orcas.push({ def: o, alive: true, gfx, hitGfx });
+      let sprite: Phaser.GameObjects.Image | null = null;
+
+      const px = SLING_X + o.x * SCALE;
+      const py = GROUND_Y - o.y * SCALE;
+      const displaySize = o.r * SCALE * 2.5;
+
+      if (this.textures.exists('orca')) {
+        sprite = this.add.image(px, py, 'orca')
+          .setDisplaySize(displaySize, displaySize * (1728 / 2304))
+          .setDepth(5);
+      } else {
+        this.drawOrca(gfx, o, true);
+      }
+      this.orcas.push({ def: o, alive: true, gfx, hitGfx, sprite });
     }
   }
 
@@ -340,7 +348,8 @@ export class GameScene extends Phaser.Scene {
 
     if (!this.sim || this.sim.isLanded) {
       const r = this.sealKey === 'speedy' ? 10 : this.sealKey === 'chunky' ? 18 : 14;
-      drawSealSimple(this.sealKey, g, pocketX, pocketY, r);
+      if (this.sealSprite) { this.sealSprite.destroy(); this.sealSprite = null; }
+      this.sealSprite = drawSealSimple(this.sealKey, g, pocketX, pocketY, r, this, 5);
     }
   }
 
@@ -690,6 +699,9 @@ export class GameScene extends Phaser.Scene {
     if (this.sim && !this.sim.isLanded && !this.sealStopped) return;
     if (this.launchesUsed >= this.levelDef.maxLaunches) return;
 
+    // Destroy idle pocket sprite so flying sprite can be created fresh
+    if (this.sealSprite) { this.sealSprite.destroy(); this.sealSprite = null; }
+
     this.sim          = new LiveSimulation(this.buildConfig());
     this.sealStopped  = false;
     this.predGfx.clear();
@@ -774,6 +786,20 @@ export class GameScene extends Phaser.Scene {
     if (!orc.alive) return;
     orc.alive = false;
     this.drawOrca(orc.gfx, orc.def, false);
+
+    // Swap to dead orca sprite if available
+    if (orc.sprite) {
+      if (this.textures.exists('orca_dead')) {
+        orc.sprite.setTexture('orca_dead');
+      } else {
+        orc.sprite.destroy();
+        orc.sprite = null;
+      }
+      // Fade out dead sprite
+      this.tweens.add({ targets: orc.sprite, alpha: 0, duration: 600, delay: 400,
+        onComplete: () => { orc.sprite?.destroy(); orc.sprite = null; } });
+    }
+
     this.orcasKilled++;
     this.orcasText.setText(`Orcas: ${this.orcasKilled} / ${this.levelDef.orcas.length}`);
 
@@ -1020,15 +1046,26 @@ export class GameScene extends Phaser.Scene {
     const px = SLING_X + state.x * SCALE;
     const py = GROUND_Y - state.y * SCALE;
 
-    // Moving seal
-    this.sealGfx.clear();
+    // Moving seal — create sprite once on first frame, then just move it
     if (!this.sim.isLanded && !this.sealStopped) {
       const r = this.sealKey === 'speedy' ? 10 : this.sealKey === 'chunky' ? 18 : 14;
-      drawSeal(this.sealKey, {
-        cx: px, cy: py, r,
-        scene: this, gfx: this.sealGfx,
-        accTexts: this.accTexts,
-      });
+      if (!this.sealSprite) {
+        // Destroy idle pocket sprite and create flying sprite
+        if (this.textures.exists('seals')) {
+          this.sealSprite = createSealSprite(this, this.sealKey, 'flying', px, py, r, 6);
+        } else {
+          this.sealGfx.clear();
+          drawSeal(this.sealKey, {
+            cx: px, cy: py, r,
+            scene: this, gfx: this.sealGfx,
+            accTexts: this.accTexts, state: 'flying',
+          });
+        }
+      } else {
+        // Subsequent frames — just move it
+        this.sealSprite.setPosition(px, py);
+        this.sealGfx.clear();
+      }
     }
 
     // Trail — use saved colour
@@ -1049,6 +1086,13 @@ export class GameScene extends Phaser.Scene {
       this.sealGfx.clear();
       this.accTexts.forEach(t => t.destroy());
       this.accTexts = [];
+      // Show sad sprite briefly at landing position
+      if (this.sealSprite) { this.sealSprite.destroy(); this.sealSprite = null; }
+      const r = this.sealKey === 'speedy' ? 10 : this.sealKey === 'chunky' ? 18 : 14;
+      if (this.textures.exists('seals')) {
+        const sadSprite = createSealSprite(this, this.sealKey, 'sad', px, GROUND_Y, r, 6);
+        this.time.delayedCall(800, () => sadSprite.destroy());
+      }
       this.time.delayedCall(300, () => { this.drawSlingshot(); this.updatePrediction(); });
       this.checkFail();
     }

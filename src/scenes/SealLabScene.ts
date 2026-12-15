@@ -26,7 +26,7 @@ import {
 } from '../physics/PhysicsEngine';
 import { predictTrajectory, drawTrajectory } from '../physics/TrajectoryPredictor';
 import { Slider } from '../ui/Slider';
-import { drawSeal, drawSealSimple } from '../ui/SealRenderer';
+import { drawSeal, drawSealSimple, createSealSprite } from '../ui/SealRenderer';
 import { getSaveSystem } from '../systems/SaveSystem';
 import { AchievementNotification } from '../ui/AchievementNotification';
 import { checkAchievements } from '../systems/AchievementSystem';
@@ -85,6 +85,7 @@ export class SealLabScene extends Phaser.Scene {
   private sealGfx!:  Phaser.GameObjects.Graphics;
   private accTexts:  Phaser.GameObjects.Text[] = [];
   private notifications!: AchievementNotification;
+  private sealSprite: Phaser.GameObjects.Image | null = null;
 
   // ── UI refs ────────────────────────────────
   private sliders:      Map<string, Slider> = new Map();
@@ -121,19 +122,17 @@ export class SealLabScene extends Phaser.Scene {
   //  BACKGROUND
   // ════════════════════════════════════════════
   private buildBackground(): void {
-    this.skyGfx = this.add.graphics().setDepth(0);
-    this.drawSky();
+    // Use real background based on gravity selection
+    const bgKeys = ['bg_earth', 'bg_moon', 'bg_jupiter'];
+    const bgKey  = bgKeys[this.gravIdx] ?? 'bg_earth';
 
-    // Static clouds
-    const clouds = [
-      { x: 220, y: 70, w: 110, h: 30 },
-      { x: 460, y: 50, w: 150, h: 34 },
-      { x: 680, y: 85, w: 95,  h: 26 },
-      { x: 820, y: 60, w: 120, h: 30 },
-    ];
-    for (const c of clouds) {
-      this.add.rectangle(c.x, c.y, c.w, c.h, 0xffffff, 0.65).setDepth(1);
-      this.add.rectangle(c.x - 18, c.y + 10, c.w * 0.6, c.h * 0.65, 0xffffff, 0.45).setDepth(1);
+    if (this.textures.exists(bgKey)) {
+      this.skyGfx = this.add.graphics().setDepth(0); // keep ref valid
+      this.add.image(WORLD_W / 2, WORLD_H / 2, bgKey)
+        .setDisplaySize(WORLD_W, WORLD_H).setDepth(0);
+    } else {
+      this.skyGfx = this.add.graphics().setDepth(0);
+      this.drawSky();
     }
   }
 
@@ -255,7 +254,8 @@ export class SealLabScene extends Phaser.Scene {
     // Seal in pocket (when not flying)
     if (!this.sim || this.sim.isLanded) {
       const r = this.sealRadius();
-      drawSealSimple(this.sealKey, g, pocketX, pocketY, r);
+      if (this.sealSprite) { this.sealSprite.destroy(); this.sealSprite = null; }
+      this.sealSprite = drawSealSimple(this.sealKey, g, pocketX, pocketY, r, this, 5);
     }
   }
 
@@ -640,6 +640,8 @@ export class SealLabScene extends Phaser.Scene {
   // ════════════════════════════════════════════
   private launchSeal(): void {
     if (this.sim && !this.sim.isLanded) return;
+    // Destroy idle pocket sprite so flying sprite is created fresh
+    if (this.sealSprite) { this.sealSprite.destroy(); this.sealSprite = null; }
     this.sim      = new LiveSimulation(this.buildConfig());
     this.predGfx.clear();
     this.dashClear();
@@ -701,15 +703,23 @@ export class SealLabScene extends Phaser.Scene {
     const px = SLING_X + state.x * SCALE;
     const py = GROUND_Y - state.y * SCALE;
 
-    // Moving seal
+    // Moving seal — create sprite once, then just move it
     this.sealGfx.clear();
     if (!this.sim.isLanded) {
       const r = this.sealRadius();
-      drawSeal(this.sealKey, {
-        cx: px, cy: py, r,
-        scene: this, gfx: this.sealGfx,
-        accTexts: this.accTexts,
-      });
+      if (!this.sealSprite) {
+        if (this.textures.exists('seals')) {
+          this.sealSprite = createSealSprite(this, this.sealKey, 'flying', px, py, r, 6);
+        } else {
+          drawSeal(this.sealKey, {
+            cx: px, cy: py, r,
+            scene: this, gfx: this.sealGfx,
+            accTexts: this.accTexts, state: 'flying',
+          });
+        }
+      } else {
+        this.sealSprite.setPosition(px, py);
+      }
     }
 
     // Trail — use saved colour
@@ -730,6 +740,7 @@ export class SealLabScene extends Phaser.Scene {
       this.sealGfx.clear();
       this.accTexts.forEach(t => t.destroy());
       this.accTexts = [];
+      if (this.sealSprite) { this.sealSprite.destroy(); this.sealSprite = null; }
       this.onLanded(state.x);
     }
   }

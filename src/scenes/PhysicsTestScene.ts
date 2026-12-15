@@ -1,5 +1,5 @@
-// ═══════════════════════════════════════════════════════════════
 //  PhysicsTestScene.ts
+// ═══════════════════════════════════════════════════════════════
 //
 //  A fully interactive physics playground for Phase 3.
 //  Accessible from the main menu (temporarily) and at /test.
@@ -108,7 +108,7 @@ export class PhysicsTestScene extends Phaser.Scene {
   private prevTime = 0;
 
   constructor() {
-    super({ key: SCENES.PHYSICS_TEST ?? 'PhysicsTestScene' });
+    super({ key: 'PhysicsTestScene' });
   }
 
   create(): void {

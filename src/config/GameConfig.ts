@@ -21,7 +21,6 @@ export const SCENES = {
   SCIENCE:           'ScienceScene',
   HOW_TO_PLAY:       'HowToPlayScene',
   SETTINGS:          'SettingsScene',
-  PHYSICS_TEST:      'PhysicsTestScene',
 } as const;
 
 export type SceneKey = typeof SCENES[keyof typeof SCENES];

@@ -19,7 +19,6 @@ import { SealsOfApprovalScene }   from './scenes/SealsOfApprovalScene';
 import { ScienceScene }           from './scenes/ScienceScene';
 import { HowToPlayScene }         from './scenes/HowToPlayScene';
 import { SettingsScene }          from './scenes/SettingsScene';
-import { PhysicsTestScene }       from './scenes/PhysicsTestScene';
 
 // ── Game configuration ───────────────────────
 const config: Phaser.Types.Core.GameConfig = {
@@ -46,7 +45,6 @@ const config: Phaser.Types.Core.GameConfig = {
     ScienceScene,
     HowToPlayScene,
     SettingsScene,
-    PhysicsTestScene,
   ],
 };
 

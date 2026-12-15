@@ -61,13 +61,6 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     secret: false,
   },
   {
-    id: 'first_accessory',
-    name: 'Fashionably Sealed',
-    description: 'Equip your first accessory.',
-    emoji: '👑',
-    secret: false,
-  },
-  {
     id: 'all_18',
     name: 'Seal the Deal',
     description: 'Complete all 18 levels.',
@@ -228,7 +221,7 @@ export function checkAchievements(ctx: AchievementContext): string[] {
   if ((ctx.labLaunchCount ?? 0) >= 10) tryUnlock('ten_launches');
 
   // ── Accessory equipped ───────────────────────────────────────
-  if (ctx.accessoryEquipped) tryUnlock('first_accessory');
+  // accessory achievement removed (customization removed from game)
 
   // ── Star milestones ──────────────────────────────────────────
   if (totalStars >= 18) tryUnlock('total_stars_18');

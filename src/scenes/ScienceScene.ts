@@ -407,28 +407,28 @@ export class ScienceScene extends Phaser.Scene {
     let y = BODY_Y + 14;
     const color = 0xa0f55b;
 
-    this.expText(y, '1.  LAUNCH HEIGHT', '16px', '#a0f55b'); y += 28;
+    this.expText(y, '1.  LAUNCH HEIGHT', '18px', '#a0f55b'); y += 28;
     this.expText(y,
       'The launch height (y₀) is how high the seal\n' +
       'starts above the ground. A higher start gives\n' +
       'the seal more time in the air before landing,\n' +
-      'which increases its range.', '12px'); y += 72;
+      'which increases its range.', '12px'); y += 80;
 
-    this.expText(y, 'Position over time:', '12px', '#778899'); y += 18;
+    this.expText(y, 'Position over time:', '14px', '#778899'); y += 22;
     this.equationBox(y, [
       'y(t) = y₀ + v₀ᵧ·t − ½g·t²',
       'x(t) = x₀ + v₀ₓ·t',
-    ]); y += 68;
+    ]); y += 76;
 
-    this.expText(y, 'Where:', '11px', '#556677'); y += 16;
-    this.expText(y, '  y₀  = initial height (m)',         '11px', '#aaaacc'); y += 16;
-    this.expText(y, '  v₀ᵧ = vertical launch speed (m/s)','11px', '#aaaacc'); y += 16;
-    this.expText(y, '  g   = gravity (m/s²)',             '11px', '#aaaacc'); y += 16;
-    this.expText(y, '  t   = time (s)',                   '11px', '#aaaacc'); y += 24;
+    this.expText(y, 'Where:', '13px','#778899'); y += 20;
+    this.expText(y, '  y₀  = initial height (m)',         '13px', '#aaaacc'); y += 20;
+    this.expText(y, '  v₀ᵧ = vertical launch speed (m/s)','13px', '#aaaacc'); y += 20;
+    this.expText(y, '  g   = gravity (m/s²)',             '13px', '#aaaacc'); y += 20;
+    this.expText(y, '  t   = time (s)',                   '13px', '#aaaacc'); y += 24;
 
     this.expText(y,
       'Try the slider → watch how a higher launch\n' +
-      'position extends the flight arc.', '12px', '#778899');
+      'position extends the flight arc.', '14px', '#778899');
 
     // ── Demo ─────────────────────────────────
     this.drawDemoGround();
@@ -463,32 +463,32 @@ export class ScienceScene extends Phaser.Scene {
     let y = BODY_Y + 14;
     const color = 0xf55bc8;
 
-    this.expText(y, '2.  PULLBACK DISTANCE', '16px', '#f55bc8'); y += 28;
+    this.expText(y, '2.  PULLBACK DISTANCE', '18px', '#f55bc8'); y += 28;
     this.expText(y,
       'Pulling the slingshot back stores elastic\n' +
       'potential energy. When released, that energy\n' +
       'converts entirely into kinetic energy (the\n' +
-      'seal\'s motion).', '12px'); y += 68;
+      'seal\'s motion).', '12px'); y += 76;
 
-    this.expText(y, 'Elastic potential energy:', '12px', '#778899'); y += 18;
+    this.expText(y, 'Elastic potential energy:', '14px', '#778899'); y += 22;
     this.equationBox(y, ['E = ½kx²']); y += 42;
 
-    this.expText(y, 'Energy → launch speed:', '12px', '#778899'); y += 18;
+    this.expText(y, 'Energy → launch speed:', '14px', '#778899'); y += 22;
     this.equationBox(y, [
       '½mv₀² = ½kx²',
       'v₀ = x · √(k / m)',
     ]); y += 56;
 
-    this.expText(y, 'Where:', '11px', '#556677'); y += 16;
-    this.expText(y, '  E  = elastic potential energy (J)','11px','#aaaacc'); y += 16;
-    this.expText(y, '  k  = spring stiffness (N/m)',      '11px','#aaaacc'); y += 16;
-    this.expText(y, '  x  = pullback distance (m)',       '11px','#aaaacc'); y += 16;
-    this.expText(y, '  m  = seal mass (kg)',               '11px','#aaaacc'); y += 16;
-    this.expText(y, '  v₀ = launch speed (m/s)',           '11px','#aaaacc'); y += 24;
+    this.expText(y, 'Where:', '13px','#778899'); y += 20;
+    this.expText(y, '  E  = elastic potential energy (J)','13px','#aaaacc'); y += 20;
+    this.expText(y, '  k  = spring stiffness (N/m)',      '13px','#aaaacc'); y += 20;
+    this.expText(y, '  x  = pullback distance (m)',       '13px','#aaaacc'); y += 20;
+    this.expText(y, '  m  = seal mass (kg)',               '13px','#aaaacc'); y += 20;
+    this.expText(y, '  v₀ = launch speed (m/s)',           '13px','#aaaacc'); y += 24;
 
     this.expText(y,
       'Greater pullback = more energy = faster seal\n' +
-      '= longer range.', '12px', '#778899');
+      '= longer range.', '14px', '#778899');
 
     // ── Demo ─────────────────────────────────
     this.drawDemoGround();
@@ -523,19 +523,19 @@ export class ScienceScene extends Phaser.Scene {
   private buildGravityTab(): void {
     let y = BODY_Y + 14;
 
-    this.expText(y, '3.  GRAVITY', '16px', '#f5e05b'); y += 28;
+    this.expText(y, '3.  GRAVITY', '18px', '#f5e05b'); y += 28;
     this.expText(y,
       'Gravity pulls the seal downward during flight.\n' +
       'A stronger gravitational field means the seal\n' +
       'falls faster and covers less distance before\n' +
-      'hitting the ground.', '12px'); y += 68;
+      'hitting the ground.', '12px'); y += 76;
 
     this.equationBox(y, [
       'F = m · g',
       'aᵧ = −g   (vertical acceleration)',
     ]); y += 56;
 
-    this.expText(y, 'Gravity values in this game:', '12px', '#778899'); y += 18;
+    this.expText(y, 'Gravity values in this game:', '14px', '#778899'); y += 22;
 
     const gravData = [
       { label:'🌍 Earth',   g: GRAVITY.EARTH,   color: 0x4a7c3f },
@@ -559,7 +559,7 @@ export class ScienceScene extends Phaser.Scene {
     this.expText(y,
       'Same launch, three destinations → three very\n' +
       'different trajectories. The demo shows all\n' +
-      'three at once.', '12px', '#778899');
+      'three at once.', '14px', '#778899');
 
     // ── Demo ─────────────────────────────────
     this.drawDemoGround();
@@ -594,21 +594,21 @@ export class ScienceScene extends Phaser.Scene {
     let y = BODY_Y + 14;
     const color = 0x5bc8f5;
 
-    this.expText(y, '4.  PROJECTILE MASS', '16px', '#5bc8f5'); y += 28;
+    this.expText(y, '4.  PROJECTILE MASS', '18px', '#5bc8f5'); y += 28;
     this.expText(y,
       'Newton\'s second law links force, mass, and\n' +
       'acceleration. For the slingshot, the elastic\n' +
       'stores a fixed amount of energy. A heavier\n' +
       'seal gets less of that energy converted into\n' +
-      'speed — so it launches slower.', '12px'); y += 78;
+      'speed — so it launches slower.', '12px'); y += 86;
 
     this.equationBox(y, [
       'F = m · a',
       '½mv₀² = ½kx²  →  v₀ = x·√(k/m)',
       'Heavier m → smaller v₀',
-    ]); y += 68;
+    ]); y += 76;
 
-    this.expText(y, 'Seals in this game:', '12px', '#778899'); y += 18;
+    this.expText(y, 'Seals in this game:', '14px', '#778899'); y += 22;
     const seals = [
       { name:'Speedy Seal',   m:3,  color:0x5bc8f5 },
       { name:'Standard Seal', m:6,  color:0x7ec8a0 },
@@ -663,30 +663,30 @@ export class ScienceScene extends Phaser.Scene {
     let y = BODY_Y + 14;
     const color = 0xff8844;
 
-    this.expText(y, '5.  WIND & AIR RESISTANCE', '16px', '#ff8844'); y += 28;
+    this.expText(y, '5.  WIND & AIR RESISTANCE', '18px', '#ff8844'); y += 28;
     this.expText(y,
       'Air resistance (drag) acts against the seal\'s\n' +
       'motion through the air. Wind changes the air\'s\n' +
       'velocity, which changes the relative motion\n' +
-      'the drag acts on.', '12px'); y += 68;
+      'the drag acts on.', '12px'); y += 76;
 
-    this.expText(y, 'Linear drag force model:', '12px', '#778899'); y += 18;
+    this.expText(y, 'Linear drag force model:', '14px', '#778899'); y += 22;
     this.equationBox(y, [
       'v_rel = v − v_wind',
       'F_drag = −c · v_rel',
       'a_drag = F_drag / m = −(c/m)·v_rel',
-    ]); y += 68;
+    ]); y += 76;
 
-    this.expText(y, 'Where:', '11px', '#556677'); y += 16;
-    this.expText(y, '  c      = drag coefficient (kg/s)', '11px','#aaaacc'); y += 16;
-    this.expText(y, '  v      = seal velocity (m/s)',      '11px','#aaaacc'); y += 16;
-    this.expText(y, '  v_wind = wind velocity (m/s)',      '11px','#aaaacc'); y += 16;
-    this.expText(y, '  v_rel  = velocity relative to air', '11px','#aaaacc'); y += 24;
+    this.expText(y, 'Where:', '13px','#778899'); y += 20;
+    this.expText(y, '  c      = drag coefficient (kg/s)', '13px','#aaaacc'); y += 20;
+    this.expText(y, '  v      = seal velocity (m/s)',      '13px','#aaaacc'); y += 20;
+    this.expText(y, '  v_wind = wind velocity (m/s)',      '13px','#aaaacc'); y += 20;
+    this.expText(y, '  v_rel  = velocity relative to air', '13px','#aaaacc'); y += 24;
 
     this.expText(y,
       'Tailwind (positive) pushes the seal further.\n' +
       'Headwind (negative) fights against it.\n' +
-      'More drag shortens the range.', '12px','#778899');
+      'More drag shortens the range.', '14px', '#778899');
 
     // ── Demo ─────────────────────────────────
     this.drawDemoGround();
@@ -724,26 +724,26 @@ export class ScienceScene extends Phaser.Scene {
     let y = BODY_Y + 14;
     const color = 0xffcc44;
 
-    this.expText(y, '6.  ELASTIC MATERIAL', '16px', '#ffcc44'); y += 28;
+    this.expText(y, '6.  ELASTIC MATERIAL', '18px', '#ffcc44'); y += 28;
     this.expText(y,
       'Hooke\'s Law describes how a spring or elastic\n' +
       'stores energy when stretched. A stiffer elastic\n' +
       '(higher k) stores more energy for the same\n' +
-      'pullback distance — launching the seal faster.', '12px'); y += 68;
+      'pullback distance — launching the seal faster.', '12px'); y += 76;
 
     this.equationBox(y, [
       'F = −k · x     (Hooke\'s Law)',
       'E = ½kx²       (stored energy)',
       'v₀ = x · √(k/m)',
-    ]); y += 68;
+    ]); y += 76;
 
-    this.expText(y, 'Where:', '11px', '#556677'); y += 16;
-    this.expText(y, '  F = restoring force (N)',    '11px','#aaaacc'); y += 16;
-    this.expText(y, '  k = spring stiffness (N/m)', '11px','#aaaacc'); y += 16;
-    this.expText(y, '  x = extension (m)',           '11px','#aaaacc'); y += 16;
-    this.expText(y, '  E = potential energy (J)',    '11px','#aaaacc'); y += 24;
+    this.expText(y, 'Where:', '13px','#778899'); y += 20;
+    this.expText(y, '  F = restoring force (N)',    '13px','#aaaacc'); y += 20;
+    this.expText(y, '  k = spring stiffness (N/m)', '13px','#aaaacc'); y += 20;
+    this.expText(y, '  x = extension (m)',           '13px','#aaaacc'); y += 20;
+    this.expText(y, '  E = potential energy (J)',    '13px','#aaaacc'); y += 24;
 
-    this.expText(y, 'Elastics in this game:', '12px','#778899'); y += 18;
+    this.expText(y, 'Elastics in this game:', '14px', '#778899'); y += 22;
     const elastics = [
       { name:'Soft',     k:50,  color:0xffccaa },
       { name:'Standard', k:150, color:0xffaa55 },
@@ -800,7 +800,7 @@ export class ScienceScene extends Phaser.Scene {
     let y = BODY_Y + 12;
 
     this.expText(y, 'WHAT DID WE LEARN?', '15px', '#ffffff'); y += 26;
-    this.expText(y, 'All six variables shape where your seal lands.', '11px', '#aaaacc'); y += 22;
+    this.expText(y, 'All six variables shape where your seal lands.', '13px', '#aaaacc'); y += 22;
 
     const rows = [
       { emoji:'📏', label:'Launch Height',  eq:'y₀ affects flight time',         color:0xa0f55b },
@@ -857,3 +857,5 @@ export class ScienceScene extends Phaser.Scene {
     this.demoSlider('Wind',     'm/s',  DEMO_X + sw + 36,     sy + 72, sw, -15, 15,  this.sliderValues.wind,     0.5,  0xff8844, v => { this.sliderValues.wind      = v; redraw(); });
   }
 }
+
+
